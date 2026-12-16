@@ -1,9 +1,9 @@
 /**
  * A GDS styled Payment documents controller
  */
+import Boom from '@hapi/boom'
 import { fetchWithToken } from '../../server/auth/utils.js'
 import { languageKeys } from '../common/constants/laguages.js'
-import { statusCodes } from '../common/constants/status-codes.js'
 
 export const paymentDocumentsController = {
   async handler(request, h) {
@@ -204,7 +204,7 @@ export const fileDownloadController = {
 
     if (Buffer.isBuffer(apiResponse)) {
       if (!hasSessionMetadata) {
-        return h.response('Forbidden').code(statusCodes.forbidden)
+        throw Boom.forbidden()
       }
 
       return h
@@ -212,6 +212,6 @@ export const fileDownloadController = {
         .header('Content-Type', 'application/pdf')
         .header('Content-Disposition', `inline; filename="${filename}"`)
     }
-    return h.response('File not found').code(statusCodes.notFound)
+    throw Boom.notFound()
   }
 }

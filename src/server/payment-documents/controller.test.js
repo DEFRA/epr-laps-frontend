@@ -413,11 +413,14 @@ describe('fileDownloadController', () => {
   it('returns 404 if API returns non-buffer response', async () => {
     fetchWithToken.mockResolvedValue({ url: 'https://example.com/file.pdf' })
 
-    await fileDownloadController.handler(request, h)
+    await expect(
+      fileDownloadController.handler(request, h)
+    ).rejects.toMatchObject({
+      isBoom: true,
+      output: { statusCode: statusCodes.notFound }
+    })
 
-    expect(h.response).toHaveBeenCalledWith('File not found')
-    const responseMock = h.response.mock.results[0].value
-    expect(responseMock.code).toHaveBeenCalledWith(statusCodes.notFound)
+    expect(h.response).not.toHaveBeenCalled()
   })
 
   it('returns PDF buffer if API returns a buffer', async () => {
@@ -444,10 +447,14 @@ describe('fileDownloadController', () => {
   it('returns 404 if file not found', async () => {
     fetchWithToken.mockResolvedValue(null)
 
-    await fileDownloadController.handler(request, h)
+    await expect(
+      fileDownloadController.handler(request, h)
+    ).rejects.toMatchObject({
+      isBoom: true,
+      output: { statusCode: statusCodes.notFound }
+    })
 
-    const responseMock = h.response.mock.results[0].value
-    expect(responseMock.code).toHaveBeenCalledWith(statusCodes.notFound)
+    expect(h.response).not.toHaveBeenCalled()
   })
 
   it('retrieves document metadata from session cache', async () => {
@@ -476,13 +483,16 @@ describe('fileDownloadController', () => {
     request.yar.get.mockReturnValue(null)
     fetchWithToken.mockResolvedValue(buffer)
 
-    await fileDownloadController.handler(request, h)
+    await expect(
+      fileDownloadController.handler(request, h)
+    ).rejects.toMatchObject({
+      isBoom: true,
+      output: { statusCode: statusCodes.forbidden }
+    })
 
     expect(request.yar.get).toHaveBeenCalledWith('documentMetadata')
     expect(fetchWithToken).toHaveBeenCalledWith(request, '/document/123')
-    const responseMock = h.response.mock.results[0].value
-    expect(h.response).toHaveBeenCalledWith('Forbidden')
-    expect(responseMock.code).toHaveBeenCalledWith(statusCodes.forbidden)
+    expect(h.response).not.toHaveBeenCalled()
   })
 
   it('only passes metadata from session, not from URL', async () => {
