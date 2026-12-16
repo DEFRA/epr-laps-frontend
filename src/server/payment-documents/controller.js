@@ -48,8 +48,10 @@ export const paymentDocumentsController = {
       Object.keys(welshCouncils).includes(organisationName)
 
     const docsByYear = documentApiData[yearToShow] || {}
+
     const docsToShow =
       docsByYear[isWelshCouncil ? langKey : languageKeys.en.toUpperCase()] || []
+
 
     // Store document metadata in session for secure audit logging
     // This prevents users from tampering with documentType/language/quarter in URLs
@@ -59,9 +61,11 @@ export const paymentDocumentsController = {
         documentType: doc.documentType,
         language: doc.language,
         quarter: doc.quarter,
-        fileName: doc.fileName
+        fileName: doc.fileName,
+        approved: doc.approved
       }
     })
+
     request.yar.set('documentMetadata', documentMetadataCache)
 
     rows = buildTableRows(docsToShow, translations)
@@ -178,7 +182,14 @@ export const fileDownloadController = {
 
     // Retrieve authentic metadata from session (not from URL to prevent tampering)
     const documentMetadata = request.yar.get('documentMetadata') || {}
+    console.log('Document metadata from session:', documentMetadata)
     const docMetadata = documentMetadata[fileId] || {}
+
+    if (Object.keys(docMetadata).length === 0) {
+      return h.response('Forbidden').code(statusCodes.forbidden)
+    }
+
+    console.log('Document metadata for fileId:', docMetadata)
 
     // Build query params to pass to backend with secure metadata from session
     const backendQueryParams = new URLSearchParams()

@@ -422,6 +422,9 @@ describe('fileDownloadController', () => {
 
   it('returns PDF buffer if API returns a buffer', async () => {
     const buffer = Buffer.from('PDF data')
+    request.yar.get.mockReturnValue({
+      123: { approved: true }
+    })
     fetchWithToken.mockResolvedValue(buffer)
 
     await fileDownloadController.handler(request, h)
@@ -468,7 +471,7 @@ describe('fileDownloadController', () => {
     )
   })
 
-  it('handles missing metadata from session gracefully', async () => {
+  it('forbids downloading a file when it is missing from session metadata', async () => {
     const buffer = Buffer.from('PDF data')
     request.yar.get.mockReturnValue(null)
     fetchWithToken.mockResolvedValue(buffer)
@@ -476,8 +479,10 @@ describe('fileDownloadController', () => {
     await fileDownloadController.handler(request, h)
 
     expect(request.yar.get).toHaveBeenCalledWith('documentMetadata')
-    // Should call backend without metadata when session is empty
     expect(fetchWithToken).toHaveBeenCalledWith(request, '/document/123')
+    const responseMock = h.response.mock.results[0].value
+    expect(h.response).toHaveBeenCalledWith('Forbidden')
+    expect(responseMock.code).toHaveBeenCalledWith(statusCodes.forbidden)
   })
 
   it('only passes metadata from session, not from URL', async () => {
