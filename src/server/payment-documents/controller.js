@@ -181,11 +181,8 @@ export const fileDownloadController = {
 
     // Retrieve authentic metadata from session (not from URL to prevent tampering)
     const documentMetadata = request.yar.get('documentMetadata') || {}
-    console.log('Document metadata from session:', documentMetadata)
     const docMetadata = documentMetadata[fileId] || {}
     const hasSessionMetadata = Object.keys(docMetadata).length > 0
-
-    console.log('Document metadata for fileId:', docMetadata)
 
     // Build query params to pass to backend with secure metadata from session
     const backendQueryParams = new URLSearchParams()
