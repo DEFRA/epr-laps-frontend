@@ -52,7 +52,6 @@ export const paymentDocumentsController = {
     const docsToShow =
       docsByYear[isWelshCouncil ? langKey : languageKeys.en.toUpperCase()] || []
 
-
     // Store document metadata in session for secure audit logging
     // This prevents users from tampering with documentType/language/quarter in URLs
     const documentMetadataCache = {}
@@ -184,10 +183,7 @@ export const fileDownloadController = {
     const documentMetadata = request.yar.get('documentMetadata') || {}
     console.log('Document metadata from session:', documentMetadata)
     const docMetadata = documentMetadata[fileId] || {}
-
-    if (Object.keys(docMetadata).length === 0) {
-      return h.response('Forbidden').code(statusCodes.forbidden)
-    }
+    const hasSessionMetadata = Object.keys(docMetadata).length > 0
 
     console.log('Document metadata for fileId:', docMetadata)
 
@@ -210,6 +206,10 @@ export const fileDownloadController = {
     request.logger.info(`Fetched file metadata for ID: ${fileId}`)
 
     if (Buffer.isBuffer(apiResponse)) {
+      if (!hasSessionMetadata) {
+        return h.response('Forbidden').code(statusCodes.forbidden)
+      }
+
       return h
         .response(apiResponse)
         .header('Content-Type', 'application/pdf')
