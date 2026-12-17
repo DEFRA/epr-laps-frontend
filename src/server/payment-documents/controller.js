@@ -2,6 +2,7 @@
  * A GDS styled Payment documents controller
  */
 import Boom from '@hapi/boom'
+import { statusCodes } from '../common/constants/status-codes.js'
 import { fetchWithToken } from '../../server/auth/utils.js'
 import { languageKeys } from '../common/constants/laguages.js'
 
@@ -60,8 +61,7 @@ export const paymentDocumentsController = {
         documentType: doc.documentType,
         language: doc.language,
         quarter: doc.quarter,
-        fileName: doc.fileName,
-        approved: doc.approved
+        fileName: doc.fileName
       }
     })
 
@@ -212,6 +212,6 @@ export const fileDownloadController = {
         .header('Content-Type', 'application/pdf')
         .header('Content-Disposition', `inline; filename="${filename}"`)
     }
-    throw Boom.notFound()
+    return h.response('File not found').code(statusCodes.notFound)
   }
 }

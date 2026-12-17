@@ -413,14 +413,12 @@ describe('fileDownloadController', () => {
   it('returns 404 if API returns non-buffer response', async () => {
     fetchWithToken.mockResolvedValue({ url: 'https://example.com/file.pdf' })
 
-    await expect(
-      fileDownloadController.handler(request, h)
-    ).rejects.toMatchObject({
-      isBoom: true,
-      output: { statusCode: statusCodes.notFound }
-    })
+    await fileDownloadController.handler(request, h)
 
-    expect(h.response).not.toHaveBeenCalled()
+    expect(h.response).toHaveBeenCalledWith('File not found')
+    expect(h.response.mock.results[0].value.code).toHaveBeenCalledWith(
+      statusCodes.notFound
+    )
   })
 
   it('returns PDF buffer if API returns a buffer', async () => {
@@ -447,14 +445,10 @@ describe('fileDownloadController', () => {
   it('returns 404 if file not found', async () => {
     fetchWithToken.mockResolvedValue(null)
 
-    await expect(
-      fileDownloadController.handler(request, h)
-    ).rejects.toMatchObject({
-      isBoom: true,
-      output: { statusCode: statusCodes.notFound }
-    })
+    await fileDownloadController.handler(request, h)
 
-    expect(h.response).not.toHaveBeenCalled()
+    const responseMock = h.response.mock.results[0].value
+    expect(responseMock.code).toHaveBeenCalledWith(statusCodes.notFound)
   })
 
   it('retrieves document metadata from session cache', async () => {
